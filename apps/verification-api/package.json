@@ -10,11 +10,12 @@
     "dev": "node --env-file=../../.env.local src/server.js",
     "seed:dummy-admin": "node scripts/seed-dummy-admin.js",
     "seed:dummy-reviewer": "node scripts/seed-dummy-reviewer.js",
+    "check:emulator": "node scripts/check-emulator-workflow.js",
     "test": "node --test",
     "start": "node src/server.js"
   },
   "dependencies": {
-    "firebase-admin": "14.2.0"
+    "firebase-admin": "14.7.0"
   },
   "devDependencies": {
     "konsistent": "1.0.0-beta.4"

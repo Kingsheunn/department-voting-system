@@ -4,8 +4,8 @@ Trusted Node backend for the registration gate. It creates DoJah attempts, verif
 
 ## Runtime
 
-- Node.js 22 or newer
-- `firebase-admin` 14.2.0
+- Node.js 24.12.0 for repository development and CI (pinned in `.node-version`)
+- `firebase-admin` 14.7.0
 - Application Default Credentials for the Firebase project
 - Firestore in production; the in-memory store is limited to tests and local development
 
@@ -57,6 +57,40 @@ loopback Auth Emulator. Do not persist the dummy password in source control.
 `npm run dev` explicitly loads the repository-root `.env.local`; `npm start`
 uses only the process environment supplied by the deployment platform. Copy
 `.env.example` for variable names, but never commit real credentials.
+
+## Local emulator workflow check
+
+Start the Firebase Auth and Firestore emulators from the repository root with
+`firebase emulators:start --project demo-department-voting --only auth,firestore`.
+The repository binds them to `127.0.0.1:9099` and `127.0.0.1:8080`.
+In a separate PowerShell session, run these commands from this API directory:
+
+```powershell
+$env:NODE_ENV = 'test'
+$env:FIREBASE_PROJECT_ID = 'demo-department-voting'
+$env:FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099'
+$env:FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080'
+npm run check:emulator
+```
+
+The check refuses production runtimes, other Firebase projects, non-loopback
+emulator hosts, service-account credentials, and conflicting cloud-project
+configuration before connecting. It does not load `.env.local`.
+
+The check uses the real Firebase Auth and Firestore adapters through the HTTP
+API. It verifies two distinct reviewers, duplicate-vote denial, disagreement
+and a separate administrator, single-use account exchange, Auth ID-token
+claims, voter/staff access boundaries, and election publication and revision
+conflicts. DoJah results and Belenios readiness are synthetic local fixtures;
+this check does not establish a live identity or confirm either provider's
+production contract.
+
+Every run creates unique synthetic Auth users and a separate named Firestore
+emulator database. Those fixtures remain local until the emulators stop; the
+check never clears a shared database or changes the default election metadata.
+HTTP requests time out after ten seconds and the full check stops after ninety
+seconds. The implicitly created named database does not test the default
+database's deployed Firestore rules or indexes.
 
 ## HTTP surface
 
